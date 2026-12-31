@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "update",
+  "description": "Rechte des Update-Fensters: Fortschritt empfangen und sich zeigen, sobald es gemalt ist. Prüfen, Laden und Installieren macht Rust allein.",
+  "windows": ["update"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-show",
+    "core:window:allow-set-focus"
+  ]
+}

@@ -1,0 +1,43 @@
+[package]
+name = "gamenest-studio-launcher"
+version = "0.7.0"
+description = "GameNest Studio Launcher"
+license = "MIT"
+repository = "https://github.com/GameNestStudio/gamenest-studio-launcher"
+edition = "2021"
+
+[lib]
+name = "gamenest_launcher_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-updater = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.13", default-features = false, features = ["native-tls", "stream", "json"] }
+tokio = { version = "1", features = ["fs", "io-util", "macros", "sync", "time"] }
+futures-util = "0.3"
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+sha2 = "0.11"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+keyring = { version = "3", features = ["windows-native"] }
+uuid = { version = "1", features = ["v4", "v5", "serde"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_ProcessStatus", "Win32_System_Threading"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
+
+[dev-dependencies]
+mockito = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "test-util"] }

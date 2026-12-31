@@ -1,0 +1,10 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+.superpowers/
+*.log
+src-tauri/api.env
+# Interne Planung und lokale Werkzeug-Einstellungen: nicht im öffentlichen Repository.
+docs/
+.claude/
