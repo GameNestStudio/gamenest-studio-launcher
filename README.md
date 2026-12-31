@@ -4,9 +4,9 @@ Die Plattform des GameNest Studios: Spiele aus jeder Engine holen, herunterladen
 Spielzeit und Erfolge im GameNest-Konto. Dazu Software wie NestClick. Gebaut mit **Tauri 2 (Rust)** und
 **Svelte 5**.
 
-> **Stand: Schritt 2 von 4.** Shop, Herunterladen, Aktualisieren und Spielen sind echt.
+> **Stand:** Shop, Herunterladen, Aktualisieren und Spielen sind echt.
 > Bibliothek und Spielzeit gehören zum GameNest-Konto. Der Launcher merkt sich Konten auf diesem PC,
-> nur das aktive spricht mit dem Server. Erfolge kommen mit Schritt 4.
+> nur das aktive spricht mit dem Server. Erfolge kommen später.
 
 ## So funktioniert es
 
@@ -189,13 +189,6 @@ src-tauri/src/
 ├─ library.rs              Bibliothek und „Holen“ (über das Konto)
 └─ state.rs, storage.rs    gemeinsamer Zustand, Dateien
 ```
-
-## Nächste Schritte
-
-1. ~~Oberfläche mit Beispieldaten~~
-2. ~~Herunterladen, Aktualisieren, Starten in Rust~~, ~~Selbst-Update des Launchers~~
-3. ~~Server mit GameNest-Konto: Login, Bibliothek, Spielzeit, Erfolge~~ – offen: Server im Internet (Cloudflare Tunnel, `api.gamenest.cc`)
-4. Zusatz für Spiele, der Erfolge an den Launcher meldet
 
 ## Lizenz
 
