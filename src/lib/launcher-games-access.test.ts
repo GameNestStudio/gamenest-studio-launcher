@@ -121,6 +121,7 @@ describe("access to the games", () => {
 
     await launcher.requestGamesAccess();
     expect(launcher.gamesAccess).toBe("requested");
+    expect(launcher.notice).toBeNull();
   });
 
   it("keeps the request when the older question is answered late", async () => {

@@ -8,7 +8,17 @@ const host = process.env.TAURI_DEV_HOST;
 export default defineConfig({
   plugins: [svelte()],
   // Only the TypeScript tests; scripts/*.test.mjs belong to node --test (test:release).
-  test: { include: ["src/**/*.test.ts"] },
+  test: {
+    projects: [
+      { extends: true, test: { name: "node", include: ["src/**/*.test.ts"], exclude: ["src/**/*.dom.test.ts"] } },
+      // Mounted in a small DOM, for what only happens in the window: effects and clicks.
+      {
+        extends: true,
+        resolve: { conditions: ["browser"] },
+        test: { name: "dom", include: ["src/**/*.dom.test.ts"], environment: "happy-dom" },
+      },
+    ],
+  },
   clearScreen: false,
   server: {
     port: 1420,

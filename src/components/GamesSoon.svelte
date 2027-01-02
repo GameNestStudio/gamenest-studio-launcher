@@ -14,7 +14,7 @@
   <h1>Coming soon</h1>
   <div aria-live="polite">
     <button
-      class="btn btn-primary btn-lg"
+      class="btn btn-lg {requested ? 'btn-secondary done' : 'btn-primary'}"
       disabled={requested || launcher.requestingAccess}
       onclick={() => launcher.requestGamesAccess()}
     >
@@ -36,5 +36,11 @@
 
   h1 {
     font-size: 56px;
+  }
+
+  /* Only says what happened; it must not look or feel like something to press. */
+  .done {
+    pointer-events: none;
+    color: var(--accent);
   }
 </style>

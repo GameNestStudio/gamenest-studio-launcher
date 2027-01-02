@@ -402,6 +402,7 @@ class Launcher {
     if (this.requestingAccess) return;
     const call = ++this.#accessCall;
     this.requestingAccess = true;
+    this.dismissNotice();
     try {
       const access = await api.requestGamesAccess();
       if (call === this.#accessCall) this.gamesAccess = access;
