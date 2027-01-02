@@ -1,8 +1,8 @@
 # GameNest Studio Launcher
 
-Die Plattform des GameNest Studios: Spiele aus jeder Engine holen, herunterladen, starten,
-Spielzeit und Erfolge im GameNest-Konto. Dazu Software wie NestClick. Gebaut mit **Tauri 2 (Rust)** und
-**Svelte 5**.
+Die Plattform des GameNest Studios: Software wie NestClick holen, herunterladen, aktuell halten und
+starten. Spiele aus jeder Engine kann der Launcher auch, mit Spielzeit und Erfolgen im GameNest-Konto;
+öffentlich werden sie später. Gebaut mit **Tauri 2 (Rust)** und **Svelte 5**.
 
 > **Stand:** Shop, Herunterladen, Aktualisieren und Spielen sind echt.
 > Bibliothek und Spielzeit gehören zum GameNest-Konto. Der Launcher merkt sich Konten auf diesem PC,
@@ -25,8 +25,12 @@ Spielzeit und Erfolge im GameNest-Konto. Dazu Software wie NestClick. Gebaut mit
   das Spiel endet; die Spielzeit wird gutgeschrieben. Ein Spiel läuft, solange irgendein Programm aus seinem Ordner läuft. Startet
   die `.exe` nur ein anderes Programm und endet dann (Unreal), wartet der Launcher bis zu 5 Sekunden
   darauf. „Beenden“ schließt alle Programme aus dem Ordner.
-- **Software** steht im Shop neben den Spielen. Sie kommt nicht ins Konto, hat keine Spielzeit und
+- **Software** steht im Shop an erster Stelle. Sie kommt nicht ins Konto, hat keine Spielzeit und
   startet auch, während ein Spiel läuft.
+- **Spiele** sind noch nicht öffentlich: Ihr Bereich im Shop zeigt nur „Coming soon“ und „Request access“
+  (`src/components/GamesSoon.svelte`). Der Knopf merkt die Anfrage beim Konto vor und schaltet nichts frei.
+  Wer ein Spiel schon in der Bibliothek hat, startet und aktualisiert es dort weiter; deshalb bleibt es in
+  `catalog/games.json`.
 - **Daten:** `%LOCALAPPDATA%\cc.gamenest.studio\` (`games\`, `software\`, `runtimes\`, `library.json`,
   `installs.json`, `catalog-cache.json`).
 
@@ -51,8 +55,9 @@ Spielzeit und Erfolge im GameNest-Konto. Dazu Software wie NestClick. Gebaut mit
 
 ## Neue Spiele und Software in den Shop
 
-Ein Eintrag in `catalog/games.json`. Optional dazu `tagline`, `tags`, `palette`
-(zwei Farben) und `status: "coming-soon"`. Alles, was kein Godot-Paket ist, braucht `exe`:
+Ein Eintrag in `catalog/games.json`. Spiele erscheinen zurzeit nicht im Shop (siehe oben). Optional dazu
+`tagline`, `tags`, `palette` (zwei Farben) und `status: "coming-soon"`. Alles, was kein Godot-Paket ist,
+braucht `exe`:
 
 | Feld | Bedeutung |
 |---|---|

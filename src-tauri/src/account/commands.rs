@@ -122,6 +122,19 @@ pub async fn friend_action(state: State<'_, AppState>, username: String, action:
     account.friend_action(&username, &action).await
 }
 
+/// `none` or `requested`: whether this account asked for access to the games.
+#[tauri::command]
+pub async fn games_access(state: State<'_, AppState>) -> AppResult<String> {
+    let account = state.account.clone();
+    account.games_access().await
+}
+
+#[tauri::command]
+pub async fn request_games_access(state: State<'_, AppState>) -> AppResult<String> {
+    let account = state.account.clone();
+    account.request_games_access().await
+}
+
 /// Opens one of the three pages on gamenest.cc (sign-up, password reset, rules) in the browser. Nothing else.
 #[tauri::command]
 pub fn open_website(app: AppHandle, page: String) -> AppResult<()> {

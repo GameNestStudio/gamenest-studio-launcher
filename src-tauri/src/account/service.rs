@@ -13,6 +13,7 @@ use chrono::{DateTime, Utc};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter};
 
+use super::access;
 use super::api::ApiError;
 use super::auth::Auth;
 use super::social::{self, FriendAction, FriendsOverview, ProfileImage, ProfileView, SearchHit};
@@ -668,6 +669,14 @@ impl AccountService {
         self.server_call(|auth, me| async move { social::friend_action(auth, &me, username, action).await }).await
     }
 
+    pub async fn games_access(&self) -> AppResult<String> {
+        self.server_call(|auth, me| async move { access::games_access(auth, &me).await }).await
+    }
+
+    pub async fn request_games_access(&self) -> AppResult<String> {
+        self.server_call(|auth, me| async move { access::request_games_access(auth, &me).await }).await
+    }
+
     /// `library.json` from before accounts goes into the queue once, then is put aside.
     fn import_old_library(&self, account: &mut LocalAccount) -> AppResult<()> {
         let old_file = self.root.join(LIBRARY_FILE);
@@ -1237,6 +1246,21 @@ mod tests {
         assert!(service.search("be").await.unwrap().is_empty());
         // A request to the unreachable server would have turned this offline.
         assert!(service.status().online);
+    }
+
+    #[tokio::test]
+    async fn games_access_needs_a_sign_in_and_the_server() {
+        let dir = tempfile::tempdir().unwrap();
+        let signed_out = service(OFFLINE, &Arc::new(MemoryStore::default()), dir.path());
+        assert_eq!(signed_out.games_access().await.unwrap_err().0, SIGN_IN_FIRST);
+        assert_eq!(signed_out.request_games_access().await.unwrap_err().0, SIGN_IN_FIRST);
+
+        let dir = tempfile::tempdir().unwrap();
+        let service = signed_in_service(dir.path());
+        service.set_offline_mode(true);
+        assert_eq!(service.request_games_access().await.unwrap_err().0, OFFLINE_MODE);
+        service.set_offline_mode(false);
+        assert_eq!(service.request_games_access().await.unwrap_err().0, "Keine Verbindung zum GameNest-Server.");
     }
 
     const USER_B: &str = "7a2d3d2f-2222-4333-9444-a55566667777";

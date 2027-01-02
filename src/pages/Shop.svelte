@@ -4,11 +4,12 @@
   import type { Game, Kind } from "../lib/types";
   import Cover from "../components/Cover.svelte";
   import GameAction from "../components/GameAction.svelte";
+  import GamesSoon from "../components/GamesSoon.svelte";
   import Icon from "../components/Icon.svelte";
 
-  const sections: Kind[] = ["game", "software"];
+  const sections: Kind[] = ["software", "game"];
 
-  let { section = "game" }: { section?: Kind } = $props();
+  let { section = "software" }: { section?: Kind } = $props();
   const texts = $derived(shopTexts[section]);
   const items = $derived(section === "software" ? launcher.software : launcher.catalog);
   const featured = $derived(items.find((game) => game.status === "available") ?? items[0]);
@@ -22,7 +23,7 @@
   }
 </script>
 
-<div class="page scroll">
+<div class="page scroll" class:games={section === "game"}>
   <div class="switch" role="group" aria-label="Bereich">
     {#each sections as kind (kind)}
       <button aria-pressed={section === kind} onclick={() => launcher.navigate({ name: "shop", section: kind })}>
@@ -31,80 +32,94 @@
     {/each}
   </div>
 
-  {#if featured}
-    <section class="hero">
-      <Cover game={featured} wide />
-      <div class="hero-shade"></div>
-      <div class="hero-body">
-        <div class="hero-tags">
-          <span class="chip chip-accent">Kostenlos</span>
-          {#each featured.tags as tag (tag)}
-            <span class="chip">{tag}</span>
-          {/each}
-        </div>
-        <h1>{featured.name}</h1>
-        <p class="hero-text">{featured.description}</p>
-        <div class="hero-actions">
-          {#if launcher.owns(featured.id)}
+  {#if section === "game"}
+    <!-- The games are not public yet; the list still holds them for those who already have one. -->
+    <GamesSoon />
+  {:else}
+    {#if featured}
+      <section class="hero">
+        <Cover game={featured} wide />
+        <div class="hero-shade"></div>
+        <div class="hero-body">
+          <div class="hero-tags">
+            <span class="chip chip-accent">Kostenlos</span>
+            {#each featured.tags as tag (tag)}
+              <span class="chip">{tag}</span>
+            {/each}
+          </div>
+          <h1>{featured.name}</h1>
+          <p class="hero-text">{featured.description}</p>
+          <div class="hero-actions">
+            {#if launcher.owns(featured.id)}
+              <button
+                class="btn btn-primary btn-lg"
+                onclick={() => launcher.navigate({ name: "library", gameId: featured.id })}
+              >
+                Zur Bibliothek <Icon name="chevronRight" size={18} stroke={2} />
+              </button>
+            {:else}
+              <GameAction game={featured} />
+            {/if}
             <button
-              class="btn btn-primary btn-lg"
-              onclick={() => launcher.navigate({ name: "library", gameId: featured.id })}
+              class="btn btn-secondary btn-lg"
+              onclick={() => open(featured)}
             >
-              Zur Bibliothek <Icon name="chevronRight" size={18} stroke={2} />
+              Mehr erfahren
             </button>
-          {:else}
-            <GameAction game={featured} />
-          {/if}
-          <button
-            class="btn btn-secondary btn-lg"
-            onclick={() => open(featured)}
-          >
-            Mehr erfahren
+          </div>
+        </div>
+      </section>
+    {/if}
+
+    <section class="section">
+      <div class="section-head">
+        <h2>{texts.all}</h2>
+        <span class="count">{texts.count(items.length)}</span>
+      </div>
+
+      <div class="grid">
+        {#each items as game (game.id)}
+          <button class="card" onclick={() => open(game)}>
+            <div class="card-art">
+              <Cover {game} />
+              {#if has(game)}
+                <span class="card-flag"><Icon name="check" size={14} stroke={2.4} />{texts.owned}</span>
+              {:else if game.status === "coming-soon"}
+                <span class="card-flag soon">Demnächst</span>
+              {/if}
+            </div>
+            <div class="card-body">
+              <span class="card-title">{game.name}</span>
+              <span class="card-sub">{game.tagline}</span>
+              <span class="card-price">{game.status === "coming-soon" ? "Bald verfügbar" : "Kostenlos"}</span>
+            </div>
           </button>
+        {/each}
+
+        <div class="card placeholder">
+          <div class="placeholder-inner">
+            <Icon name="sparkles" size={26} stroke={1.5} />
+            <span>{texts.more}</span>
+          </div>
         </div>
       </div>
     </section>
   {/if}
-
-  <section class="section">
-    <div class="section-head">
-      <h2>{texts.all}</h2>
-      <span class="count">{texts.count(items.length)}</span>
-    </div>
-
-    <div class="grid">
-      {#each items as game (game.id)}
-        <button class="card" onclick={() => open(game)}>
-          <div class="card-art">
-            <Cover {game} />
-            {#if has(game)}
-              <span class="card-flag"><Icon name="check" size={14} stroke={2.4} />{texts.owned}</span>
-            {:else if game.status === "coming-soon"}
-              <span class="card-flag soon">Demnächst</span>
-            {/if}
-          </div>
-          <div class="card-body">
-            <span class="card-title">{game.name}</span>
-            <span class="card-sub">{game.tagline}</span>
-            <span class="card-price">{game.status === "coming-soon" ? "Bald verfügbar" : "Kostenlos"}</span>
-          </div>
-        </button>
-      {/each}
-
-      <div class="card placeholder">
-        <div class="placeholder-inner">
-          <Icon name="sparkles" size={26} stroke={1.5} />
-          <span>{texts.more}</span>
-        </div>
-      </div>
-    </div>
-  </section>
 </div>
 
 <style>
   .page {
     height: 100%;
     padding: 24px 32px 48px;
+  }
+
+  .page.games {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .games .switch {
+    align-self: flex-start;
   }
 
   .switch {

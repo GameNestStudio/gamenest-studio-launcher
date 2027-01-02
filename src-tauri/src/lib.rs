@@ -74,6 +74,8 @@ pub fn run() {
             account::commands::get_friends,
             account::commands::search_players,
             account::commands::friend_action,
+            account::commands::games_access,
+            account::commands::request_games_access,
             catalog::get_catalog,
             icons::get_item_icon,
             library::get_library,

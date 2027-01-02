@@ -10,6 +10,7 @@ import type {
   DownloadJob,
   FriendsOverview,
   Game,
+  GamesAccess,
   InstallProgress,
   Installation,
   KnownAccount,
@@ -58,6 +59,10 @@ class Launcher {
    * Not bumped by the 2-minute poll.
    */
   socialTick = $state(0);
+  /** Whether the player asked for access to the games; null until the server answered. */
+  gamesAccess = $state<GamesAccess | null>(null);
+  /** The request for access is on its way. */
+  requestingAccess = $state(false);
   /** The accounts remembered on this PC, the active one first. */
   accounts = $state<KnownAccount[]>([]);
   /** The sign-in page is wanted although someone is signed in (or with a filled-in e-mail). */
@@ -91,6 +96,8 @@ class Launcher {
   #accountGeneration = 0;
   /** Numbers the friends calls; only the newest call's answer is applied. */
   #friendsCall = 0;
+  /** Numbers the calls about access to the games; only the newest call's answer is applied. */
+  #accessCall = 0;
   /** Numbers the account list calls; only the newest call's answer is applied. */
   #accountsCall = 0;
   /** Numbers the library loads after an account change; only the newest one is applied. */
@@ -196,7 +203,8 @@ class Launcher {
     this.signInPrompt = null;
     this.dialog = null;
     if (route.name === "library") {
-      const gameId = route.gameId ?? this.#lastSelectedGameId ?? this.library[0]?.gameId;
+      const gameId =
+        route.gameId ?? this.#lastSelectedGameId ?? this.installedSoftware[0]?.id ?? this.library[0]?.gameId;
       if (gameId) this.#lastSelectedGameId = gameId;
       this.route = { name: "library", gameId };
       return;
@@ -375,6 +383,32 @@ class Launcher {
     } catch {
       if (generation !== this.#accountGeneration || call !== this.#friendsCall) return;
       this.friendsOffline = true;
+    }
+  }
+
+  /** Asks whether this account already requested access to the games. Without an answer the button just stays. */
+  async loadGamesAccess(): Promise<void> {
+    if (!this.account?.signedIn || this.offlineMode || this.requestingAccess) return;
+    const call = ++this.#accessCall;
+    try {
+      const access = await api.gamesAccess();
+      if (call === this.#accessCall) this.gamesAccess = access;
+    } catch {
+      // The request itself says what is wrong.
+    }
+  }
+
+  async requestGamesAccess(): Promise<void> {
+    if (this.requestingAccess) return;
+    const call = ++this.#accessCall;
+    this.requestingAccess = true;
+    try {
+      const access = await api.requestGamesAccess();
+      if (call === this.#accessCall) this.gamesAccess = access;
+    } catch (error) {
+      if (call === this.#accessCall) this.showNotice(api.errorText(error));
+    } finally {
+      if (call === this.#accessCall) this.requestingAccess = false;
     }
   }
 
@@ -593,6 +627,9 @@ class Launcher {
     if (changed) {
       this.#accountGeneration += 1;
       this.#friendsCall += 1;
+      this.#accessCall += 1;
+      this.gamesAccess = null;
+      this.requestingAccess = false;
     }
     this.account = status;
     if (this.settings) this.settings = { ...this.settings, offlineMode: status.offlineMode };

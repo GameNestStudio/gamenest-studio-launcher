@@ -9,12 +9,12 @@
   let { gameId }: { gameId?: string } = $props();
   let query = $state("");
 
-  // Below the player's games: what is installed on this PC but belongs to no account.
-  const all = $derived([...launcher.ownedGames, ...launcher.installedSoftware]);
+  // Above the player's games: what is installed on this PC but belongs to no account.
+  const all = $derived([...launcher.installedSoftware, ...launcher.ownedGames]);
   const groups = $derived(
     [
-      { label: "Alle Spiele", items: launcher.ownedGames },
       { label: "Software", items: launcher.installedSoftware },
+      { label: "Alle Spiele", items: launcher.ownedGames },
     ]
       .map((group) => ({ ...group, total: group.items.length, items: group.items.filter(matches) }))
       .filter((group) => group.items.length > 0),
@@ -55,7 +55,7 @@
 {#if !game}
   <div class="empty">
     <h2>Deine Bibliothek ist noch leer</h2>
-    <p>Hol dir dein erstes Spiel im Shop. Alles ist kostenlos.</p>
+    <p>Hol dir dein erstes Programm im Shop. Alles ist kostenlos.</p>
     <button class="btn btn-primary btn-lg" onclick={() => launcher.navigate({ name: "shop" })}>
       <Icon name="store" size={18} />Zum Shop
     </button>

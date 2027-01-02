@@ -228,9 +228,9 @@ describe("software in the library", () => {
   const library = (gameId?: string) => show(() => import("../pages/Library.svelte"), { gameId });
   const nestclick = installation("nestclick", "software");
 
-  it("has its own group below the games", async () => {
+  it("has its own group above the games", async () => {
     await start([nestclick]);
-    expect((await library()).text).toMatch(/Alle Spiele · 1 .*Software · 1 NestClick Installiert/);
+    expect((await library()).text).toMatch(/Software · 1 NestClick Installiert .*Alle Spiele · 1/);
   });
 
   it("shows no group without installed software", async () => {

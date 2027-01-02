@@ -6,6 +6,7 @@ import type {
   CatalogView,
   FriendsOverview,
   GameExited,
+  GamesAccess,
   InstallProgress,
   Installation,
   ImageKind,
@@ -62,6 +63,10 @@ export const searchPlayers = (query: string) => invoke<SearchHit[]>("search_play
 /** Resolves to the new relation for `request` ("outgoing" or "friend"), otherwise null. */
 export const friendAction = (username: string, action: "request" | "accept" | "decline" | "cancel" | "remove") =>
   invoke<string | null>("friend_action", { username, action });
+
+export const gamesAccess = () => invoke<GamesAccess>("games_access");
+/** Asking twice is harmless. */
+export const requestGamesAccess = () => invoke<GamesAccess>("request_games_access");
 
 export const getCatalog = (refresh: boolean) => invoke<CatalogView>("get_catalog", { refresh });
 /** The logo of a game or a program as PNG bytes; rejects when it has none or it cannot be loaded. */

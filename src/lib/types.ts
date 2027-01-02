@@ -149,6 +149,9 @@ export interface QuitRequest {
   downloading: boolean;
 }
 
+/** Whether the player asked for access to the games. */
+export type GamesAccess = "none" | "requested";
+
 /** The dialogs the title bar menu opens. */
 export type MenuDialog = "switch" | "signout" | "offline" | "update";
 
